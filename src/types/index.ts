@@ -26,3 +26,12 @@ export interface MinuteOrder {
   time: string;
   value: number;
 }
+
+export interface ProvinceDetail {
+  name: string;
+  totalSales: number;
+  totalOrders: number;
+  categories: CategoryRank[];
+  orderStatus: OrderStatus[];
+  latestOrders: OrderItem[];
+}

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
-import type { OrderItem, CategoryRank, ProvinceData, OrderStatus, MinuteOrder } from '../types';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import type { OrderItem, CategoryRank, ProvinceData, OrderStatus, MinuteOrder, ProvinceDetail } from '../types';
 import { getCurrentTime, PROVINCE_NAMES } from '../utils/helpers';
 
 const USERS = ['张**', '李**', '王**', '赵**', '刘**', '陈**', '杨**', '黄**', '周**', '吴**'];
@@ -60,6 +60,33 @@ function generateMinuteOrders(): MinuteOrder[] {
   });
 }
 
+function generateProvinceDetail(name: string, totalSales: number): ProvinceDetail {
+  const totalOrders = Math.floor(Math.random() * 5000) + 500;
+  return {
+    name,
+    totalSales,
+    totalOrders,
+    categories: CATEGORIES.map((c) => ({
+      name: c.name,
+      value: Math.floor(Math.random() * 60000) + 10000,
+      color: c.color,
+    })).sort((a, b) => b.value - a.value),
+    orderStatus: [
+      { name: '待付款', value: Math.floor(Math.random() * 200) + 30 },
+      { name: '待发货', value: Math.floor(Math.random() * 300) + 50 },
+      { name: '已发货', value: Math.floor(Math.random() * 500) + 100 },
+      { name: '已完成', value: Math.floor(Math.random() * 1500) + 500 },
+    ],
+    latestOrders: Array.from({ length: 8 }, (_, i) => ({
+      id: `ORD${Date.now()}${i}`,
+      user: USERS[Math.floor(Math.random() * USERS.length)],
+      product: PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)],
+      amount: Math.floor(Math.random() * 5000) + 100,
+      time: getCurrentTime(),
+    })),
+  };
+}
+
 export function useEcommerceData() {
   const [sales, setSales] = useState(12845678);
   const [orders, setOrders] = useState(34567);
@@ -69,10 +96,22 @@ export function useEcommerceData() {
   const [categories, setCategories] = useState<CategoryRank[]>(generateCategories());
   const [provinces, setProvinces] = useState<ProvinceData[]>(generateProvinces());
   const [orderStatus, setOrderStatus] = useState<OrderStatus[]>(generateOrderStatus());
-  const [minuteOrders, setMinuteOrders] = useState<MinuteOrder[]>(generateMinuteOrders);
+  const [minuteOrders, setMinuteOrders] = useState<MinuteOrder[]>(generateMinuteOrders());
+  const [selectedProvinceDetail, setSelectedProvinceDetail] = useState<ProvinceDetail | null>(null);
 
   const prevSalesRef = useRef(sales);
   const prevOrdersRef = useRef(orders);
+
+  const selectProvince = useCallback((provinceName: string | null) => {
+    if (!provinceName) {
+      setSelectedProvinceDetail(null);
+      return;
+    }
+    const provinceData = provinces.find((p) => p.name === provinceName);
+    if (provinceData) {
+      setSelectedProvinceDetail(generateProvinceDetail(provinceName, provinceData.value));
+    }
+  }, [provinces]);
 
   const tick = useCallback(() => {
     const addSales = Math.floor(Math.random() * 50000);
@@ -98,9 +137,19 @@ export function useEcommerceData() {
     });
 
     setCategories(generateCategories());
-    setProvinces(generateProvinces());
+    const newProvinces = generateProvinces();
+    setProvinces(newProvinces);
     setOrderStatus(generateOrderStatus());
     setMinuteOrders(generateMinuteOrders());
+
+    setSelectedProvinceDetail((prev) => {
+      if (!prev) return null;
+      const provinceData = newProvinces.find((p) => p.name === prev.name);
+      if (provinceData) {
+        return generateProvinceDetail(prev.name, provinceData.value);
+      }
+      return prev;
+    });
   }, [sales, orders]);
 
   useEffect(() => {
@@ -118,5 +167,7 @@ export function useEcommerceData() {
     provinces,
     orderStatus,
     minuteOrders,
+    selectedProvinceDetail,
+    selectProvince,
   };
 }

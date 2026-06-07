@@ -3,10 +3,11 @@ import type { ProvinceData } from '../types';
 
 interface Props {
   data: ProvinceData[];
-  onSelect?: (name: string, value: number) => void;
+  selectedProvince?: string | null;
+  onSelect?: (name: string | null, value: number) => void;
 }
 
-export default function ChinaMap({ data, onSelect }: Props) {
+export default function ChinaMap({ data, selectedProvince, onSelect }: Props) {
   const option = {
     backgroundColor: 'transparent',
     tooltip: {
@@ -46,14 +47,23 @@ export default function ChinaMap({ data, onSelect }: Props) {
           itemStyle: { areaColor: '#f59e0b' },
           label: { color: '#fff' },
         },
-        data: data.map((d) => ({ name: d.name, value: d.value })),
+        selectedMode: 'single',
+        data: data.map((d) => ({
+          name: d.name,
+          value: d.value,
+          selected: d.name === selectedProvince,
+        })),
       },
     ],
   };
 
   const onChartClick = (params: any) => {
     if (onSelect && params?.name) {
-      onSelect(params.name, params.value || 0);
+      if (params.name === selectedProvince) {
+        onSelect(null, 0);
+      } else {
+        onSelect(params.name, params.value || 0);
+      }
     }
   };
 

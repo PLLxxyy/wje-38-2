@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import OrderTicker from './components/OrderTicker';
 import SalesNumbers from './components/SalesNumbers';
 import CategoryRankChart from './components/CategoryRank';
 import ChinaMap from './components/ChinaMap';
 import OrderStatusChart from './components/OrderStatusChart';
 import MinuteOrdersChart from './components/MinuteOrdersChart';
+import ProvinceDetailModal from './components/ProvinceDetailModal';
 import { useEcommerceData } from './hooks/useEcommerceData';
 import { Store } from 'lucide-react';
 
@@ -19,9 +19,13 @@ export default function App() {
     provinces,
     orderStatus,
     minuteOrders,
+    selectedProvinceDetail,
+    selectProvince,
   } = useEcommerceData();
 
-  const [selectedProvince, setSelectedProvince] = useState<string | null>(null);
+  const handleProvinceSelect = (name: string | null) => {
+    selectProvince(name);
+  };
 
   return (
     <div className="w-screen h-screen bg-dashboard-bg text-gray-100 flex flex-col p-4 gap-4 overflow-hidden">
@@ -31,9 +35,9 @@ export default function App() {
           <Store className="text-accent" size={26} />
           <h1 className="text-xl font-bold tracking-wide">电商实时销售大屏</h1>
         </div>
-        {selectedProvince && (
+        {selectedProvinceDetail && (
           <div className="text-sm text-accent bg-amber-500/10 px-3 py-1 rounded-lg border border-amber-500/20">
-            已选省份: {selectedProvince}
+            已选省份: {selectedProvinceDetail.name}
           </div>
         )}
         <div className="text-xs text-gray-500">数据每 4 秒自动刷新</div>
@@ -65,7 +69,8 @@ export default function App() {
         <div className="col-span-12 lg:col-span-5 min-h-0">
           <ChinaMap
             data={provinces}
-            onSelect={(name) => setSelectedProvince(name)}
+            selectedProvince={selectedProvinceDetail?.name || null}
+            onSelect={handleProvinceSelect}
           />
         </div>
 
@@ -79,6 +84,14 @@ export default function App() {
           </div>
         </div>
       </div>
+
+      {/* Province Detail Modal */}
+      {selectedProvinceDetail && (
+        <ProvinceDetailModal
+          data={selectedProvinceDetail}
+          onClose={() => handleProvinceSelect(null)}
+        />
+      )}
     </div>
   );
 }
