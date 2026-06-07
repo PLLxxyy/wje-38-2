@@ -101,17 +101,22 @@ export function useEcommerceData() {
 
   const prevSalesRef = useRef(sales);
   const prevOrdersRef = useRef(orders);
+  const provincesRef = useRef(provinces);
+
+  useEffect(() => {
+    provincesRef.current = provinces;
+  }, [provinces]);
 
   const selectProvince = useCallback((provinceName: string | null) => {
     if (!provinceName) {
       setSelectedProvinceDetail(null);
       return;
     }
-    const provinceData = provinces.find((p) => p.name === provinceName);
+    const provinceData = provincesRef.current.find((p) => p.name === provinceName);
     if (provinceData) {
       setSelectedProvinceDetail(generateProvinceDetail(provinceName, provinceData.value));
     }
-  }, [provinces]);
+  }, []);
 
   const tick = useCallback(() => {
     const addSales = Math.floor(Math.random() * 50000);
@@ -138,6 +143,7 @@ export function useEcommerceData() {
 
     setCategories(generateCategories());
     const newProvinces = generateProvinces();
+    provincesRef.current = newProvinces;
     setProvinces(newProvinces);
     setOrderStatus(generateOrderStatus());
     setMinuteOrders(generateMinuteOrders());
