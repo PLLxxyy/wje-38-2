@@ -1,5 +1,5 @@
 import ReactECharts from 'echarts-for-react';
-import { X, ShoppingCart, TrendingUp, Package } from 'lucide-react';
+import { X, ShoppingCart, TrendingUp, Package, MapPin } from 'lucide-react';
 import type { ProvinceDetail } from '../types';
 import { formatCurrency } from '../utils/helpers';
 
@@ -100,49 +100,48 @@ export default function ProvinceDetailModal({ data, onClose }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm">
-      <div className="bg-dashboard-bg border border-gray-700 rounded-2xl w-[90%] max-w-6xl max-h-[85vh] flex flex-col shadow-2xl">
-        <div className="flex items-center justify-between p-4 border-b border-gray-700">
+    <div className="fixed inset-y-0 right-0 z-50 w-[480px] max-w-[45vw] animate-slide-in-right">
+      <div className="bg-dashboard-bg border-l border-t border-b border-gray-700 rounded-l-2xl h-full flex flex-col shadow-2xl">
+        <div className="flex items-center justify-between p-4 border-b border-gray-700 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-amber-500/20 flex items-center justify-center">
-              <TrendingUp className="text-accent" size={20} />
+              <MapPin className="text-accent" size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-gray-100">{data.name} - 销售详情</h2>
+              <h2 className="text-lg font-bold text-gray-100">{data.name}</h2>
               <div className="flex items-center gap-4 text-xs text-gray-400 mt-0.5">
                 <span>销售额: <span className="text-accent font-medium">{formatCurrency(data.totalSales)}</span></span>
-                <span>订单数: <span className="text-blue-400 font-medium">{data.totalOrders.toLocaleString()}</span></span>
+                <span>订单: <span className="text-blue-400 font-medium">{data.totalOrders.toLocaleString()}</span></span>
               </div>
             </div>
           </div>
           <button
             onClick={onClose}
             className="p-2 rounded-lg hover:bg-gray-800 transition-colors text-gray-400 hover:text-gray-200"
+            title="返回全国视图"
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-            <div className="bg-panel-bg rounded-xl p-4 border border-gray-800">
-              <h3 className="text-sm font-semibold text-gray-200 mb-3 flex items-center gap-1.5">
-                <TrendingUp size={14} className="text-accent" />
-                品类销售排行
-              </h3>
-              <div className="h-48">
-                <ReactECharts option={categoryOption} style={{ height: '100%', width: '100%' }} />
-              </div>
+        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="bg-panel-bg rounded-xl p-4 border border-gray-800">
+            <h3 className="text-sm font-semibold text-gray-200 mb-3 flex items-center gap-1.5">
+              <TrendingUp size={14} className="text-accent" />
+              品类销售排行
+            </h3>
+            <div className="h-40">
+              <ReactECharts option={categoryOption} style={{ height: '100%', width: '100%' }} />
             </div>
+          </div>
 
-            <div className="bg-panel-bg rounded-xl p-4 border border-gray-800">
-              <h3 className="text-sm font-semibold text-gray-200 mb-3 flex items-center gap-1.5">
-                <Package size={14} className="text-accent" />
-                订单状态分布
-              </h3>
-              <div className="h-48">
-                <ReactECharts option={statusOption} style={{ height: '100%', width: '100%' }} />
-              </div>
+          <div className="bg-panel-bg rounded-xl p-4 border border-gray-800">
+            <h3 className="text-sm font-semibold text-gray-200 mb-3 flex items-center gap-1.5">
+              <Package size={14} className="text-accent" />
+              订单状态分布
+            </h3>
+            <div className="h-40">
+              <ReactECharts option={statusOption} style={{ height: '100%', width: '100%' }} />
             </div>
           </div>
 
@@ -151,7 +150,7 @@ export default function ProvinceDetailModal({ data, onClose }: Props) {
               <ShoppingCart size={14} className="text-accent" />
               最新成交记录
             </h3>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
+            <div className="space-y-2 max-h-52 overflow-y-auto">
               {data.latestOrders.map((order) => (
                 <div
                   key={order.id}
@@ -159,11 +158,11 @@ export default function ProvinceDetailModal({ data, onClose }: Props) {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-gray-400 shrink-0 w-14">{order.user}</span>
-                    <span className="text-gray-300 truncate">购买了 {order.product}</span>
+                    <span className="text-gray-300 truncate">{order.product}</span>
                   </div>
                   <div className="flex items-center gap-3 shrink-0 ml-2">
-                    <span className="text-accent font-medium w-20 text-right">¥{order.amount.toLocaleString()}</span>
-                    <span className="text-gray-500 w-16 text-right">{order.time}</span>
+                    <span className="text-accent font-medium">¥{order.amount.toLocaleString()}</span>
+                    <span className="text-gray-500">{order.time}</span>
                   </div>
                 </div>
               ))}
@@ -171,8 +170,10 @@ export default function ProvinceDetailModal({ data, onClose }: Props) {
           </div>
         </div>
 
-        <div className="p-3 border-t border-gray-700 text-center">
-          <p className="text-xs text-gray-500">点击地图其他省份切换，或点击 X 关闭返回全国视图</p>
+        <div className="p-3 border-t border-gray-700 text-center shrink-0">
+          <p className="text-xs text-gray-500">
+            💡 点击地图切换省份 | 再次点击同省或点 X 返回全国
+          </p>
         </div>
       </div>
     </div>
